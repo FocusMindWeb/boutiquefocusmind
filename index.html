@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusMind - Maîtrise ton esprit, Maîtrise ta vie</title>
+    <!-- Chargement des polices Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700&display=swap" rel="stylesheet">
+    <!-- Chargement du framework CSS Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Définition des polices et des couleurs de la charte graphique */
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #0c2d40; /* Couleur principale (bleu) */
+        }
+        .bg-orange-brand {
+            background-color: #ff914d; /* Couleur secondaire (orange) */
+        }
+        .text-blue-brand {
+            color: #0c2d40; /* Couleur bleue */
+        }
+        .text-orange-brand {
+            color: #ff914d; /* Couleur orange */
+        }
+        .header-link:hover {
+            color: #ff914d; /* Effet de survol des liens du menu */
+        }
+
+        /* Style des boutons primaires (fond bleu, texte blanc) */
+        .btn-primary {
+            background-color: #0c2d40;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        /* Effet de survol des boutons primaires (fond orange, texte blanc) */
+        .btn-primary:hover {
+            background-color: #ff914d;
+            color: white;
+        }
+
+        /* Style des boutons secondaires (bordure et texte orange) */
+        .btn-secondary {
+            border: 2px solid #ff914d;
+            color: #ff914d;
+            background-color: transparent;
+            transition: all 0.3s ease;
+        }
+        /* Effet de survol des boutons secondaires (fond orange, texte blanc) */
+        .btn-secondary:hover {
+            background-color: #ff914d;
+            color: white;
+        }
+
+        /* Espacement des lettres pour un effet de titre */
+        .letter-spacing-146 {
+            letter-spacing: 0.146em;
+        }
+        
+        /* Styles pour la section Hero avec un fond bleu uni */
+        .hero-background {
+            background-color: #0c2d40; /* Utilisation d'un fond bleu solide */
+            position: relative;
+        }
+        
+        /* Styles pour le carrousel d'avis clients */
+        /* Défilement continu et plus fluide */
+        @keyframes scroll-left {
+            from { transform: translateX(0); }
+            /* Calcule la largeur exacte d'un ensemble de cartes pour un défilement parfait */
+            to { transform: translateX(calc(-350px * 5 - 32px * 4)); }
+        }
+        .reviews-container {
+            position: relative;
+            width: 100%;
+            overflow: hidden; /* Cache les cartes qui sortent de la zone de vue */
+        }
+        .reviews-scroll-container {
+            display: flex;
+            gap: 2rem;
+            animation: scroll-left 25s linear infinite; /* Vitesse plus rapide (25s) */
+        }
+        .reviews-container:hover .reviews-scroll-container {
+            animation-play-state: paused; /* Met en pause le défilement au survol */
+        }
+        .review-card {
+            flex-shrink: 0; /* Empêche les cartes de rétrécir */
+            width: 350px; /* Largeur fixe pour les cartes */
+        }
+
+        @media (max-width: 768px) {
+            .review-card {
+                width: 280px;
+            }
+            /* Animation ajustée pour la largeur des cartes sur mobile */
+            @keyframes scroll-left {
+                from { transform: translateX(0); }
+                to { transform: translateX(calc(-280px * 5 - 32px * 4)); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <!-- Header - Barre de navigation fixe en haut de la page -->
+    <header class="py-6 px-4 md:px-8 lg:px-16 flex justify-between items-center fixed top-0 left-0 w-full z-50 bg-white shadow-md">
+        <!-- Logo de l'entreprise (texte uniquement) -->
+        <div class="flex items-center">
+            <a href="#" onclick="navigateTo('home')" class="text-3xl font-bold text-blue-brand">FOCUS<span class="text-orange-brand">MIND</span></a>
+        </div>
+        <!-- Menu de navigation pour les écrans larges -->
+        <nav class="hidden md:flex space-x-8">
+            <a href="#" onclick="navigateTo('home')" class="header-link text-lg font-semibold text-blue-brand">Accueil</a>
+            <a href="#" onclick="navigateTo('home', 'a-propos')" class="header-link text-lg font-semibold text-blue-brand">À Propos</a>
+            <a href="#" onclick="navigateTo('home', 'boutique')" class="header-link text-lg font-semibold text-blue-brand">Boutique</a>
+            <a href="#" onclick="navigateTo('blog')" class="header-link text-lg font-semibold text-blue-brand">Blog</a>
+        </nav>
+        <!-- Bouton de menu mobile -->
+        <button id="menu-button" class="md:hidden text-blue-brand focus:outline-none">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+    </header>
+
+    <!-- Menu mobile (caché par défaut) -->
+    <div id="mobile-menu" class="hidden md:hidden fixed top-0 left-0 w-full h-full bg-white z-40 flex flex-col items-center justify-center space-y-6">
+        <button id="close-menu-button" class="absolute top-6 right-6 text-blue-brand focus:outline-none">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <a href="#" onclick="navigateTo('home')" class="text-3xl font-bold text-blue-brand hover:text-orange-brand">Accueil</a>
+        <a href="#" onclick="navigateTo('home', 'a-propos')" class="text-3xl font-bold text-blue-brand hover:text-orange-brand">À Propos</a>
+        <a href="#" onclick="navigateTo('home', 'boutique')" class="text-3xl font-bold text-blue-brand hover:text-orange-brand">Boutique</a>
+        <a href="#" onclick="navigateTo('blog')" class="text-3xl font-bold text-blue-brand hover:text-orange-brand">Blog</a>
+    </div>
+
+    <!-- Conteneur principal qui gère l'affichage des différentes pages -->
+    <div id="app-container">
+
+        <!-- Contenu de la page d'accueil (visible par défaut) -->
+        <div id="home-page">
+            <main class="mt-20">
+                <!-- Section Hero - La première section de la page avec un fond bleu uni -->
+                <section id="accueil" class="hero-background relative h-[90vh] flex flex-col items-center justify-center text-center p-8 overflow-hidden">
+                    <!-- Conteneur pour le contenu textuel, au-dessus de l'image de fond -->
+                    <div class="z-10 max-w-4xl mx-auto">
+                        <h1 class="text-5xl md:text-7xl font-bold text-white mb-4">
+                            Maîtrise ton esprit, <br><span class="text-orange-brand">Maîtrise ta vie</span>
+                        </h1>
+                        <p class="text-xl md:text-2xl text-white mb-8 font-light letter-spacing-146">
+                            Développement personnel pour une vie épanouie et réussie.
+                        </p>
+                        <!-- Le bouton a été mis à jour pour utiliser la fonction `navigateTo` -->
+                        <a href="#" onclick="navigateTo('home', 'a-propos')" class="btn-primary py-3 px-8 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition duration-300">
+                            Découvrir FocusMind
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Section À Propos - Présentation de l'entreprise et de sa mission -->
+                <section id="a-propos" class="py-20 px-4 md:px-8 lg:px-16 bg-white">
+                    <div class="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+                        <div class="relative">
+                            <!-- Image d'illustration épurée pour la section À Propos -->
+                            <img src="https://placehold.co/600x400/ff914d/0c2d40?text=Croissance+personnelle" alt="Illustration de croissance personnelle" class="rounded-3xl shadow-lg">
+                            <!-- Cercle décoratif en arrière-plan avec une animation -->
+                            <div class="absolute -bottom-6 -right-6 w-48 h-48 bg-orange-brand rounded-full opacity-60 mix-blend-multiply filter blur-2xl animate-pulse"></div>
+                        </div>
+                        <div>
+                            <h2 class="text-4xl font-bold text-blue-brand mb-4">Notre Mission</h2>
+                            <p class="text-gray-600 text-lg mb-6">
+                                Chez FocusMind, nous croyons que la clé du succès et du bonheur réside dans la maîtrise de notre propre esprit. Notre mission est de vous fournir les outils, les stratégies et l'inspiration nécessaires pour libérer votre plein potentiel, cultiver un état d'esprit positif et transformer votre vie.
+                            </p>
+                            <a href="#" onclick="navigateTo('home', 'boutique')" class="btn-primary py-2 px-6 rounded-full font-semibold">Découvrez nos e-books</a>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Section Boutique - Lien vers la boutique externe Chariow -->
+                <section id="boutique" class="py-20 px-4 md:px-8 lg:px-16 bg-blue-50">
+                    <div class="max-w-6xl mx-auto text-center">
+                        <h2 class="text-4xl font-bold text-blue-brand mb-8">Découvrez nos e-books</h2>
+                        <p class="text-lg text-gray-600 mb-12">
+                            Explorez notre collection de guides pour transformer votre vie.
+                        </p>
+                        <a href="https://norfairq.mychariow.com/" target="_blank" class="btn-primary py-3 px-8 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transition duration-300">
+                            Accéder à la boutique Chariow
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Section Blog - Affichage des articles de blog récents -->
+                <section id="blog-home-section" class="py-20 px-4 md:px-8 lg:px-16 bg-white">
+                    <div class="max-w-6xl mx-auto text-center">
+                        <h2 class="text-4xl font-bold text-blue-brand mb-12">Nos articles récents</h2>
+                        <div class="grid md:grid-cols-3 gap-8">
+                            <!-- Article 1: Motivation (lien mis à jour pour naviguer via JS) -->
+                            <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
+                                <div>
+                                    <img src="https://placehold.co/400x250/ff914d/0c2d40?text=Productivite" alt="Illustration sur la productivité" class="rounded-xl mb-4">
+                                    <h3 class="text-xl font-bold text-blue-brand mb-2">Les 5 clés pour une productivité accrue</h3>
+                                    <p class="text-gray-500 mb-4">
+                                        Découvrez nos astuces infaillibles pour optimiser votre temps et accomplir plus en moins de temps.
+                                    </p>
+                                </div>
+                                <a href="#" onclick="navigateTo('article-page-4')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                            </div>
+                            <!-- Article 2: Développement Personnel (lien mis à jour pour naviguer via JS) -->
+                            <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
+                                <div>
+                                    <img src="https://placehold.co/400x250/0c2d40/ff914d?text=Gestion+du+temps" alt="Illustration sur la gestion du temps" class="rounded-xl mb-4">
+                                    <h3 class="text-xl font-bold text-blue-brand mb-2">Gérer son temps efficacement : le guide complet</h3>
+                                    <p class="text-gray-500 mb-4">
+                                        Apprenez à hiérarchiser vos tâches et à dire non pour une meilleure gestion de votre quotidien.
+                                    </p>
+                                </div>
+                                <a href="#" onclick="navigateTo('article-page-5')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                            </div>
+                            <!-- Article 3: Réussite (lien mis à jour pour naviguer via JS) -->
+                            <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col justify-between">
+                                <div>
+                                    <img src="https://placehold.co/400x250/ff914d/0c2d40?text=Motivation" alt="Illustration sur la motivation" class="rounded-xl mb-4">
+                                    <h3 class="text-xl font-bold text-blue-brand mb-2">Comment retrouver la motivation au quotidien</h3>
+                                    <p class="text-gray-500 mb-4">
+                                        Des conseils pratiques pour maintenir votre élan et atteindre vos objectifs, même les jours difficiles.
+                                    </p>
+                                </div>
+                                <a href="#" onclick="navigateTo('article-page-6')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section Avis Clients - Carrousel à défilement horizontal -->
+                <section id="avis-clients" class="py-20 px-4 md:px-8 lg:px-16 bg-blue-50 overflow-hidden">
+                    <div class="text-center mb-12">
+                        <h2 class="text-4xl font-bold text-blue-brand">Avis Clients</h2>
+                        <p class="text-lg text-gray-600 mt-4">
+                            Ce que nos clients disent de nos e-books de développement personnel.
+                        </p>
+                    </div>
+                    <div class="reviews-container relative w-full overflow-hidden">
+                        <!-- Conteneur qui défile, avec deux jeux de cartes pour l'effet de boucle infinie -->
+                        <div class="reviews-scroll-container flex gap-8">
+                            <!-- Premier ensemble de cartes d'avis -->
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Grâce à l'e-book sur la productivité, j'ai enfin réussi à m'organiser et à me concentrer. C'est une vraie transformation pour mon quotidien !"</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Aïcha T.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Le guide sur la gestion du temps a changé ma vie. Je me sens moins stressée et plus en contrôle de mes journées. Un achat que je ne regrette pas."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Koffi N.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Je manquais de motivation et le blog de FocusMind m'a donné l'élan dont j'avais besoin. Leurs conseils sont pertinents et faciles à appliquer."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Fatou B.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Les techniques de méditation de l'e-book ont eu un impact incroyable sur ma concentration. Je le recommande à tous ceux qui veulent se dépasser."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Kwame A.</p>
+                            </div>
+                            <!-- Nouvel avis client ajouté -->
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Le package de réussite est un investissement inestimable ! J'ai appliqué toutes les méthodes et les résultats sont au-delà de mes espérances. Une vraie mine d'or pour quiconque souhaite évoluer."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Amina S.</p>
+                            </div>
+
+                            <!-- Deuxième ensemble identique pour l'effet de défilement infini -->
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Grâce à l'e-book sur la productivité, j'ai enfin réussi à m'organiser et à me concentrer. C'est une vraie transformation pour mon quotidien !"</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Aïcha T.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Le guide sur la gestion du temps a changé ma vie. Je me sens moins stressée et plus en contrôle de mes journées. Un achat que je ne regrette pas."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Koffi N.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Je manquais de motivation et le blog de FocusMind m'a donné l'élan dont j'avais besoin. Leurs conseils sont pertinents et faciles à appliquer."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Fatou B.</p>
+                            </div>
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Les techniques de méditation de l'e-book ont eu un impact incroyable sur ma concentration. Je le recommande à tous ceux qui veulent se dépasser."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Kwame A.</p>
+                            </div>
+                            <!-- Nouvel avis client ajouté -->
+                            <div class="review-card bg-blue-100 p-6 rounded-2xl shadow-lg">
+                                <p class="text-lg italic text-gray-700">"Le package de réussite est un investissement inestimable ! J'ai appliqué toutes les méthodes et les résultats sont au-delà de mes espérances. Une vraie mine d'or pour quiconque souhaite évoluer."</p>
+                                <p class="mt-4 text-right font-bold text-blue-brand">- Amina S.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Contenu de la page de blog (caché par défaut) -->
+        <div id="blog-page" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-6xl mx-auto">
+                    <h1 class="text-5xl md:text-6xl font-bold text-center text-blue-brand mb-16">
+                        Blog de FocusMind
+                    </h1>
+
+                    <!-- Grille des articles de blog -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-12">
+
+                        <!-- Article 1: Motivation -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/ff914d/0c2d40?text=Motivation" alt="Illustration sur la motivation" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">3 astuces pour une motivation sans faille</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 15 juin 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                La motivation est l'étincelle qui allume la flamme de nos ambitions. Découvrez comment maintenir une énergie constante et surmonter les obstacles pour atteindre vos objectifs les plus audacieux.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-1')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+
+                        <!-- Article 2: Développement Personnel -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/0c2d40/ff914d?text=Developpement+personnel" alt="Illustration sur le développement personnel" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">Le développement personnel, votre chemin vers la sérénité</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 10 juin 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                Apprenez à mieux vous connaître, à cultiver un état d'esprit de croissance et à débloquer votre potentiel caché. Un guide pour une vie plus équilibrée et épanouissante.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-2')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+
+                        <!-- Article 3: Réussite -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/ff914d/0c2d40?text=Reussite" alt="Illustration sur la réussite" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">Les habitudes des gens qui réussissent</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 5 juin 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                Qu'est-ce qui distingue ceux qui réussissent ? Plongez dans les routines et les principes qui mènent à l'excellence et appliquez-les à votre propre vie.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-3')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+                        
+                        <!-- Article 4: Productivité -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/0c2d40/ff914d?text=Productivite" alt="Illustration sur la productivité" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">Comment optimiser votre productivité</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 1er juin 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                Découvrez des techniques simples et efficaces pour vous concentrer, minimiser les distractions et accomplir vos tâches en un temps record.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-4')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+                        
+                        <!-- Article 5: Concentration -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/ff914d/0c2d40?text=Concentration" alt="Illustration sur la concentration" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">La clé d'une concentration infaillible</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 25 mai 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                Dans un monde rempli de distractions, maîtriser sa concentration est un super-pouvoir. Apprenez comment le développer et l'utiliser à votre avantage.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-5')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+
+                        <!-- Article 6: Bien-être -->
+                        <div class="bg-blue-50 p-6 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 transform hover:-translate-y-2 flex flex-col">
+                            <img src="https://placehold.co/600x400/0c2d40/ff914d?text=Bien-etre" alt="Illustration sur le bien-être" class="rounded-xl mb-4">
+                            <h2 class="text-2xl font-bold text-blue-brand mb-2">Cultiver le bien-être au quotidien</h2>
+                            <p class="text-sm text-gray-500 mb-4">Publié le 20 mai 2024</p>
+                            <p class="text-gray-600 mb-6 flex-grow">
+                                Le bien-être n'est pas un luxe, mais une nécessité. Il est le fondement sur lequel se construisent la productivité, le bonheur et la résilience. En intégrant de petites habitudes positives dans votre quotidien, vous pouvez faire une différence énorme dans votre qualité de vie.
+                            </p>
+                            <!-- Bouton corrigé pour naviguer vers la bonne page -->
+                            <a href="#" onclick="navigateTo('article-page-6')" class="btn-secondary py-2 px-6 rounded-full font-semibold self-start">Lire la suite &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Pages détaillées des articles de blog (cachées par défaut) -->
+        
+        <!-- Article 1: Motivation -->
+        <div id="article-page-1" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/ff914d/0c2d40?text=Motivation" alt="Illustration de l'article sur la motivation" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">3 astuces pour une motivation sans faille</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 15 juin 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>La motivation est l'étincelle qui allume la flamme de nos ambitions. Mais comment la maintenir, même lorsque la routine et les obstacles s'accumulent ? Voici trois astuces pour vous aider à rester motivé et à atteindre vos objectifs.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. Définissez des objectifs SMART</h2>
+                        <p>Plutôt que de vous fixer des buts vagues comme "réussir", optez pour des objectifs SMART : Spécifiques, Mesurables, Atteignables, Réalistes et Temporellement définis. Par exemple, au lieu de dire "je veux être plus productif", dites "je vais terminer mon projet en une semaine en y consacrant deux heures chaque jour". Cette clarté vous donne une feuille de route et un sentiment de progression.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Trouvez votre "pourquoi"</h2>
+                        <p>Pourquoi faites-vous ce que vous faites ? Qu'est-ce qui vous passionne et vous pousse à vous lever le matin ? Identifier votre "pourquoi" profond vous donnera la force de surmonter les moments de doute. Il ne s'agit pas de l'objectif final, mais de la raison émotionnelle qui le sous-tend. Gardez cette raison à l'esprit pour raviver votre flamme intérieure.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Célébrez chaque petite victoire</h2>
+                        <p>La motivation se nourrit de succès. Ne sous-estimez jamais le pouvoir des petites victoires. Chaque tâche accomplie, chaque pas en avant, mérite d'être célébré. Cela renforce votre confiance en vous et crée un cercle vertueux de motivation et de réussite.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Marie L.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 2 jours</p>
+                                <p class="mt-2 text-gray-700">"Excellent article ! J'ai appliqué l'astuce des objectifs SMART et ça a vraiment fait une différence dans mon travail."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Article 2: Développement Personnel -->
+        <div id="article-page-2" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/0c2d40/ff914d?text=Developpement+personnel" alt="Illustration de l'article sur le développement personnel" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">Le développement personnel, votre chemin vers la sérénité</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 10 juin 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>Le développement personnel ne se limite pas à la réussite professionnelle. C'est une quête de soi, un chemin vers l'épanouissement et la sérénité. Adopter une démarche de croissance personnelle, c'est s'offrir la possibilité de vivre une vie plus riche et plus équilibrée.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. Pratiquez la pleine conscience</h2>
+                        <p>Dans notre monde hyperconnecté, la pleine conscience (ou "mindfulness") est un outil puissant. Prenez quelques minutes chaque jour pour vous concentrer sur votre respiration, observer vos pensées sans jugement et vous ancrer dans le moment présent. Cela réduit le stress et améliore votre clarté mentale.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Tenez un journal de gratitude</h2>
+                        <p>L'une des habitudes les plus transformatrices est de noter chaque jour trois choses pour lesquelles vous êtes reconnaissant. Cette pratique simple déplace votre attention des manques vers l'abondance, et cultive un état d'esprit positif qui attire le bonheur et la réussite.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Apprenez continuellement</h2>
+                        <p>Ne cessez jamais d'apprendre. Que ce soit en lisant un livre, en suivant un cours en ligne ou en écoutant des podcasts, le fait d'acquérir de nouvelles connaissances stimule votre cerveau et ouvre de nouvelles perspectives. C'est la clé d'une croissance continue.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Pierre G.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 3 jours</p>
+                                <p class="mt-2 text-gray-700">"La pleine conscience a vraiment changé ma vision des choses. Merci pour cet article inspirant !"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Article 3: Réussite -->
+        <div id="article-page-3" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/ff914d/0c2d40?text=Reussite" alt="Illustration de l'article sur la réussite" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">Les habitudes des gens qui réussissent</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 5 juin 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>La réussite n'est pas le fruit du hasard, mais celui d'habitudes soigneusement cultivées. En observant les personnes qui réussissent, on peut identifier des schémas de comportement qui mènent à l'excellence. Voici quelques-unes de ces habitudes.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. Se lever tôt</h2>
+                        <p>Beaucoup de personnes qui réussissent sont des "lève-tôt". Cela leur permet de commencer leur journée sans être interrompu, de faire de l'exercice, de méditer ou de planifier leur journée. Ce temps calme du matin est un atout précieux pour la productivité et la concentration.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Lire constamment et efficacement</h2>
+                        <p>Les gens qui réussissent ne cessent jamais d'apprendre. Ils lisent des livres, des articles, des rapports pour se tenir informés et acquérir de nouvelles compétences. La lecture est un investissement en soi, qui ouvre l'esprit à de nouvelles idées et perspectives.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Réseauter activement</h2>
+                        <p>Ils comprennent l'importance des relations. Ils construisent et entretiennent un réseau professionnel et personnel solide, en se montrant proactifs pour rencontrer de nouvelles personnes et aider les autres. C'est souvent grâce à ces connexions que de nouvelles opportunités se présentent.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Léa D.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 5 jours</p>
+                                <p class="mt-2 text-gray-700">"Je me suis mis à la lecture quotidienne et je sens déjà les bienfaits. C'est incroyable comment une petite habitude peut tout changer."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Article 4: Productivité -->
+        <div id="article-page-4" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/0c2d40/ff914d?text=Productivite" alt="Illustration de l'article sur la productivité" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">Comment optimiser votre productivité</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 1er juin 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>La productivité ne consiste pas à travailler plus, mais à travailler plus intelligemment. En adoptant les bonnes méthodes, vous pouvez accomplir davantage de tâches de haute qualité en moins de temps, et ainsi libérer du temps pour ce qui compte vraiment.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. La technique Pomodoro</h2>
+                        <p>Cette méthode consiste à diviser votre travail en intervalles de 25 minutes, appelés "Pomodoros", séparés par de courtes pauses de 5 minutes. Après quatre Pomodoros, prenez une pause plus longue. Cette technique aide à maintenir la concentration et à combattre la fatigue mentale.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Le regroupement de tâches (Task Batching)</h2>
+                        <p>Au lieu de passer d'une tâche à l'autre (par exemple, répondre à des emails, puis écrire, puis répondre à des appels), regroupez les tâches similaires et faites-les en une seule fois. Cela réduit la "perte de contexte" et vous permet d'entrer dans un état de fluidité plus rapidement.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Éliminez les distractions</h2>
+                        <p>Identifiez vos principales sources de distraction (notifications, réseaux sociaux, emails) et éliminez-les pendant vos périodes de travail. Mettez votre téléphone en mode "Ne pas déranger" et fermez les onglets inutiles de votre navigateur. Un environnement de travail sans distraction est essentiel pour une productivité maximale.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Thomas R.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 8 jours</p>
+                                <p class="mt-2 text-gray-700">"J'ai essayé la technique Pomodoro et c'est un game-changer ! Je me sens tellement plus concentré et moins dépassé."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Article 5: Concentration -->
+        <div id="article-page-5" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/ff914d/0c2d40?text=Concentration" alt="Illustration de l'article sur la concentration" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">La clé d'une concentration infaillible</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 25 mai 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>Dans un monde où les notifications et les sollicitations sont constantes, la capacité à se concentrer est devenue une compétence rare et précieuse. Heureusement, c'est une compétence qui peut être entraînée et développée. Découvrez comment atteindre un état de concentration profonde.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. Adoptez la pratique du "deep work"</h2>
+                        <p>Le "deep work" (travail en profondeur) est l'état de concentration sans distraction sur une tâche cognitivement exigeante. Il s'agit de s'isoler pour des périodes définies et de s'immerger totalement dans une seule tâche. Cela permet de produire un travail de haute qualité plus rapidement.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Minimisez le multitâche et les distractions</h2>
+                        <p>Contrairement à la croyance populaire, le multitâche n'est pas efficace. Passer d'une tâche à l'autre consomme de l'énergie et réduit la qualité de votre travail. Concentrez-vous sur une seule chose à la fois, terminez-la, puis passez à la suivante.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Créez un environnement de travail propice</h2>
+                        <p>Votre environnement a un impact direct sur votre concentration. Assurez-vous d'avoir un espace de travail ordonné, une bonne lumière, et un minimum de bruit. Si nécessaire, utilisez des écouteurs anti-bruit ou une musique d'ambiance pour vous isoler.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Sophie A.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 10 jours</p>
+                                <p class="mt-2 text-gray-700">"Le 'deep work' est ma nouvelle philosophie de travail. Je me sens tellement plus efficace !"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Article 6: Bien-être -->
+        <div id="article-page-6" class="hidden">
+            <main class="mt-20 py-16 px-4 md:px-8 lg:px-16">
+                <div class="max-w-4xl mx-auto bg-blue-50 p-8 rounded-2xl shadow-lg">
+                    <button onclick="navigateTo('blog')" class="flex items-center text-blue-brand font-semibold mb-8 hover:text-orange-brand transition duration-300">
+                        &larr; Retour au blog
+                    </button>
+                    <img src="https://placehold.co/800x450/0c2d40/ff914d?text=Bien-etre" alt="Illustration de l'article sur le bien-être" class="rounded-xl mb-6 w-full">
+                    <h1 class="text-4xl font-bold text-blue-brand mb-4">Cultiver le bien-être au quotidien</h1>
+                    <p class="text-sm text-gray-500 mb-6">Publié le 20 mai 2024</p>
+                    <div class="prose max-w-none text-gray-700">
+                        <p>Le bien-être n'est pas un luxe, mais une nécessité. Il est le fondement sur lequel se construisent la productivité, le bonheur et la résilience. En intégrant de petites habitudes positives dans votre quotidien, vous pouvez faire une différence énorme dans votre qualité de vie.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">1. Pratiquez l'exercice physique régulièrement</h2>
+                        <p>L'activité physique n'est pas seulement bonne pour le corps, elle est aussi un puissant antistress. Même 15 minutes de marche rapide par jour peuvent améliorer votre humeur et votre énergie. Trouvez une activité que vous aimez et faites-en une priorité.</p>
+
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">2. Fixez des limites saines et claires</h2>
+                        <p>Apprenez à dire non. Savoir fixer des limites claires, que ce soit au travail ou dans votre vie personnelle, est crucial pour protéger votre temps et votre énergie. Cela vous permet de vous concentrer sur ce qui est vraiment important et de prévenir l'épuisement professionnel.</p>
+                        
+                        <h2 class="text-2xl font-bold text-blue-brand mt-8 mb-3">3. Entourez-vous de positivité</h2>
+                        <p>Votre environnement a un impact direct sur votre bien-être. Entourez-vous de personnes qui vous soutiennent, vous inspirent et vous apportent de la joie. Limitez votre exposition aux sources de négativité, qu'il s'agisse de personnes ou d'informations en ligne.</p>
+                    </div>
+
+                    <!-- Section Commentaires -->
+                    <div class="mt-12 pt-8 border-t border-gray-300">
+                        <h2 class="text-3xl font-bold text-blue-brand mb-6">Commentaires</h2>
+                        <!-- Formulaire pour les commentaires -->
+                        <form class="space-y-4">
+                            <textarea class="w-full p-4 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Laissez votre commentaire ici..." rows="4"></textarea>
+                            <button type="submit" class="btn-primary py-2 px-6 rounded-full font-semibold">
+                                Publier
+                            </button>
+                        </form>
+                        <!-- Liste des commentaires (exemple) -->
+                        <div class="mt-8 space-y-6">
+                            <div class="bg-blue-100 p-4 rounded-xl shadow">
+                                <p class="font-bold text-blue-brand">Marc F.</p>
+                                <p class="text-gray-600 text-sm italic">Publié il y a 12 jours</p>
+                                <p class="mt-2 text-gray-700">"Vos conseils m'ont vraiment aidé à mieux gérer mon stress. Merci de partager ces précieuses informations !"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer - Pied de page de la page web -->
+    <footer class="bg-gray-900 text-white py-16 px-4 md:px-8 lg:px-16">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-12 text-center md:text-left">
+            <div>
+                <a href="#" onclick="navigateTo('home')" class="text-4xl font-bold">FOCUS<span class="text-orange-brand">MIND</span></a>
+                <p class="text-lg text-white mt-4">Maîtrise ton esprit, Maîtrise ta vie</p>
+            </div>
+            <div>
+                <h3 class="text-2xl font-semibold mb-6">Navigation</h3>
+                <ul class="space-y-3 text-white">
+                    <li><a href="#" onclick="navigateTo('home')" class="hover:text-orange-brand text-lg">Accueil</a></li>
+                    <li><a href="#" onclick="navigateTo('home', 'a-propos')" class="hover:text-orange-brand text-lg">À Propos</a></li>
+                    <li><a href="#" onclick="navigateTo('home', 'boutique')" class="hover:text-orange-brand text-lg">Boutique</a></li>
+                    <li><a href="#" onclick="navigateTo('blog')" class="hover:text-orange-brand text-lg">Blog</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-2xl font-semibold mb-6">Contact</h3>
+                <!-- Email de contact mis à jour -->
+                <p class="text-lg text-white">boutiquefocusmind@gmail.com</p>
+                <div class="mt-6 flex justify-center md:justify-start space-x-6">
+                    <!-- Icône Twitter (existante) -->
+                    <a href="#" class="text-white hover:text-orange-brand">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 0.5H1.5C0.946 0.5 0.5 0.946 0.5 1.5V22.5C0.5 23.054 0.946 23.5 1.5 23.5H22.5C23.054 23.5 23.5 23.054 23.5 22.5V1.5C23.5 0.946 23.054 0.5 22.5 0.5ZM19.5 20.5H16.5V13.5C16.5 11.5 15.5 10.5 13.5 10.5C11.5 10.5 10.5 11.5 10.5 13.5V20.5H7.5V10.5H4.5V20.5H1.5V1.5H4.5V4.5H7.5V1.5H16.5V4.5H19.5V1.5H22.5V20.5H19.5Z"></path></svg>
+                    </a>
+                    <!-- Icône Facebook avec le bon lien -->
+                    <a href="https://www.facebook.com/profile.php?id=61578845769089" target="_blank" class="text-white hover:text-orange-brand">
+                        <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22.675 0.323H1.325c-0.547 0-0.999 0.448-0.999 1.002v21.35c0 0.554 0.452 1.002 0.999 1.002H12.98v-9.255h-3.136v-3.626h3.136V7.88c0-3.107 1.89-4.793 4.656-4.793 1.325 0 2.464 0.099 2.796 0.144v3.237h-1.92c-1.503 0-1.794 0.716-1.794 1.767v2.31h3.58l-0.466 3.626h-3.114V23.677h6.634c0.547 0 1.002-0.448 1.002-1.002V1.325c0-0.554-0.455-1.002-1.002-1.002z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-sm text-gray-400 mt-12 pt-8 border-t border-gray-700">
+            &copy; 2024 FocusMind. Tous droits réservés.
+        </div>
+    </footer>
+
+    <script>
+        // Sélection des éléments du DOM pour le menu mobile
+        const menuButton = document.getElementById('menu-button');
+        const closeMenuButton = document.getElementById('close-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = mobileMenu.querySelectorAll('a');
+
+        // Sélection des conteneurs de page
+        const homePage = document.getElementById('home-page');
+        const blogPage = document.getElementById('blog-page');
+        const articlePages = {
+            'article-page-1': document.getElementById('article-page-1'),
+            'article-page-2': document.getElementById('article-page-2'),
+            'article-page-3': document.getElementById('article-page-3'),
+            'article-page-4': document.getElementById('article-page-4'),
+            'article-page-5': document.getElementById('article-page-5'),
+            'article-page-6': document.getElementById('article-page-6'),
+        };
+
+        /**
+         * Fonction de navigation pour afficher la bonne page et scroller vers une section.
+         * @param {string} pageId - L'identifiant de la page à afficher ('home', 'blog', 'article-page-X').
+         * @param {string} [sectionId] - L'identifiant de la section vers laquelle scroller.
+         */
+        function navigateTo(pageId, sectionId = null) {
+            // Cacher toutes les pages
+            homePage.classList.add('hidden');
+            blogPage.classList.add('hidden');
+            for (const id in articlePages) {
+                if (articlePages[id]) {
+                    articlePages[id].classList.add('hidden');
+                }
+            }
+
+            // Afficher la page demandée
+            if (pageId === 'home') {
+                homePage.classList.remove('hidden');
+            } else if (pageId === 'blog') {
+                blogPage.classList.remove('hidden');
+            } else if (articlePages[pageId]) {
+                // Afficher une page d'article spécifique
+                articlePages[pageId].classList.remove('hidden');
+            }
+
+            // Fermer le menu mobile si il est ouvert
+            mobileMenu.classList.add('hidden');
+
+            // Scroller vers la section demandée si elle existe
+            if (sectionId) {
+                const targetSection = document.getElementById(sectionId);
+                if (targetSection) {
+                    // Utiliser setTimeout pour s'assurer que la page a eu le temps d'être affichée
+                    setTimeout(() => {
+                        targetSection.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                }
+            } else {
+                // Si aucune section n'est spécifiée, remonter en haut de la page
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+        
+        // Gère l'ouverture du menu mobile
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.remove('hidden');
+        });
+
+        // Gère la fermeture du menu mobile via le bouton 'X'
+        closeMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+        });
+
+        // Ferme le menu mobile lorsque l'utilisateur clique sur un lien
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Ferme le menu si l'utilisateur clique en dehors du menu
+        mobileMenu.addEventListener('click', (event) => {
+            if (event.target === mobileMenu) {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Gestion du défilement des liens d'ancres sur la page d'accueil
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
